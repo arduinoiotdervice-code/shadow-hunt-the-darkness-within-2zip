@@ -5,7 +5,7 @@ import Lobby from './components/Lobby';
 import Game from './components/Game';
 import { GameState, Player, GamePhase } from './types';
 
-const SERVER_URL = window.location.origin;
+const SERVER_URL = "https://hide-seek-server-l7u3.onrender.com";
 
 const App: React.FC = () => {
   const [socket, setSocket] = useState<Socket | null>(null);
