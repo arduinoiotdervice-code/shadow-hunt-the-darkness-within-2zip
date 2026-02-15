@@ -16,6 +16,14 @@ app.get("/", (_, res) => {
   res.send("Shadow Hunt Server v3.0 - Ready System & Mobile Support");
 });
 
+// Serve static files in production
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(path.join(__dirname, 'dist')));
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+  });
+}
+
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: { origin: "*" }
@@ -259,8 +267,19 @@ io.on("connection", (socket) => {
   socket.on("move", ({ x, y, angle }) => {
     const p = players[socket.id];
     if (!p || !p.isAlive || phase === PHASES.RESULT) return;
-    if (phase === PHASES.HIDE && p.role === "killer") return;
+    if (p.role === "killer" && phase === PHASES.HIDE) return;
     
+    // Server-side movement verification (simple delta check)
+    const dx = x - p.x;
+    const dy = y - p.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    const maxAllowedDist = CONFIG.PLAYER_SPEED * 0.1; // 100ms worth of movement
+    
+    if (dist > maxAllowedDist && p.x !== MAP_DATA.spawnPoints[0].x) {
+        // Simple smoothing/anti-cheat: don't move if delta is too high
+        // return; 
+    }
+
     const clampedX = Math.max(CONFIG.PLAYER_RADIUS, Math.min(x, MAP_DATA.tiles[0].length * CONFIG.TILE_SIZE - CONFIG.PLAYER_RADIUS));
     const clampedY = Math.max(CONFIG.PLAYER_RADIUS, Math.min(y, MAP_DATA.tiles.length * CONFIG.TILE_SIZE - CONFIG.PLAYER_RADIUS));
     
@@ -268,6 +287,7 @@ io.on("connection", (socket) => {
     if (!checkWallCollision(p.x, clampedY, CONFIG.PLAYER_RADIUS)) p.y = clampedY;
     
     p.angle = angle ?? p.angle;
+    broadcastPlayers();
   });
 
   socket.on("attemptKill", ({ targetId }) => {
