@@ -15,42 +15,42 @@ const HUD: React.FC<HUDProps> = ({ gameState }) => {
   const totalHiders = hiders.length;
 
   return (
-    <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-8 font-orbitron">
+    <div className="hud-container">
       {/* Header Info */}
-      <div className="flex justify-between items-start">
-        <div className="bg-black/80 border border-gray-700 backdrop-blur-lg p-5 rounded-3xl min-w-[180px] shadow-2xl">
-          <p className="text-gray-500 text-[10px] uppercase tracking-[0.2em] mb-1">Status</p>
-          <p className={`text-2xl font-bold ${gameState.phase === 'hunt' ? 'text-red-500' : 'text-blue-500'}`}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+        <div className="hud-panel">
+          <p style={{ color: '#6b7280', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '0.2em', marginBottom: '0.25rem' }}>Status</p>
+          <p style={{ fontSize: '1.5rem', fontWeight: 700, color: gameState.phase === 'hunt' ? '#ef4444' : '#3b82f6' }}>
             {(gameState.phase || 'unknown').toUpperCase()}
           </p>
-          <div className="mt-1 text-4xl font-black text-white">
+          <div style={{ marginTop: '0.25rem', fontSize: '2.25rem', fontWeight: 900, color: 'white' }}>
             {Math.max(0, Math.floor(gameState.timer))}s
           </div>
         </div>
 
-        <div className="bg-black/80 border border-gray-700 backdrop-blur-lg p-5 rounded-3xl text-right shadow-2xl">
-          <p className="text-gray-500 text-[10px] uppercase tracking-[0.2em] mb-1">Assigned Role</p>
-          <p className={`text-2xl font-bold ${me.role === 'killer' ? 'text-red-600 shadow-red-500/50' : 'text-blue-500'}`}>
+        <div className="hud-panel" style={{ textAlign: 'right' }}>
+          <p style={{ color: '#6b7280', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '0.2em', marginBottom: '0.25rem' }}>Assigned Role</p>
+          <p style={{ fontSize: '1.5rem', fontWeight: 700, color: me.role === 'killer' ? '#dc2626' : '#3b82f6' }}>
             {(me.role || 'hider').toUpperCase()}
           </p>
-          <p className={`text-xs mt-1 font-bold ${me.isAlive ? 'text-green-500' : 'text-gray-500'}`}>
+          <p style={{ fontSize: '0.75rem', marginTop: '0.25rem', fontWeight: 700, color: me.isAlive ? '#22c55e' : '#6b7280' }}>
             {me.isAlive ? '• OPERATIONAL' : '• ELIMINATED'}
           </p>
         </div>
       </div>
 
       {/* Dynamic Instruction */}
-      <div className="self-center transform transition-all duration-500 scale-110">
+      <div style={{ alignSelf: 'center', transition: 'all 0.5s' }}>
         {gameState.phase === 'hide' && (
-          <div className="bg-blue-600/20 border border-blue-500/50 px-10 py-5 rounded-2xl backdrop-blur-md animate-pulse">
-              <p className="text-blue-400 font-bold uppercase tracking-[0.3em] text-xl">
+          <div style={{ backgroundColor: 'rgba(37, 99, 235, 0.2)', border: '1px solid rgba(59, 130, 246, 0.5)', padding: '1.25rem 2.5rem', borderRadius: '1rem', backdropFilter: 'blur(10px)' }}>
+              <p style={{ color: '#60a5fa', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.3em', fontSize: '1.25rem' }}>
                   {me.role === 'hider' ? 'CONCEAL YOURSELF' : 'THEY ARE CONCEALING'}
               </p>
           </div>
         )}
         {!me.isAlive && gameState.phase !== 'result' && (
-           <div className="bg-gray-900/80 border border-red-500/50 px-10 py-5 rounded-2xl backdrop-blur-md">
-              <p className="text-red-600 font-bold uppercase tracking-[0.3em] text-xl animate-bounce">
+           <div style={{ backgroundColor: 'rgba(17, 24, 39, 0.8)', border: '1px solid rgba(239, 68, 68, 0.5)', padding: '1.25rem 2.5rem', borderRadius: '1rem', backdropFilter: 'blur(10px)' }}>
+              <p style={{ color: '#dc2626', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.3em', fontSize: '1.25rem' }}>
                   SIGNAL LOST
               </p>
            </div>
@@ -58,24 +58,24 @@ const HUD: React.FC<HUDProps> = ({ gameState }) => {
       </div>
 
       {/* Footer Info */}
-      <div className="flex justify-between items-end">
-        <div className="bg-black/80 border border-gray-700 backdrop-blur-lg p-5 rounded-3xl shadow-2xl">
-          <p className="text-gray-500 text-[10px] uppercase tracking-[0.2em] mb-1">Survivors Remaining</p>
-          <div className="flex items-baseline gap-2">
-            <span className="text-5xl font-black text-white">{aliveHiders}</span>
-            <span className="text-gray-600 font-bold text-xl">/ {totalHiders}</span>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+        <div className="hud-panel">
+          <p style={{ color: '#6b7280', fontSize: '0.6rem', textTransform: 'uppercase', letterSpacing: '0.2em', marginBottom: '0.25rem' }}>Survivors Remaining</p>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem' }}>
+            <span style={{ fontSize: '3rem', fontWeight: 900, color: 'white' }}>{aliveHiders}</span>
+            <span style={{ color: '#4b5563', fontWeight: 700, fontSize: '1.25rem' }}>/ {totalHiders}</span>
           </div>
         </div>
 
         {me.role === 'killer' && gameState.phase === 'hunt' && me.isAlive && (
-            <div className="bg-red-600/20 border border-red-500/50 p-6 rounded-3xl animate-pulse backdrop-blur-sm">
-                <p className="text-red-500 font-bold uppercase tracking-widest text-sm mb-2 text-center">Active Scan Range</p>
-                <div className="flex justify-center gap-1">
+            <div style={{ backgroundColor: 'rgba(220, 38, 38, 0.2)', border: '1px solid rgba(239, 68, 68, 0.5)', padding: '1.5rem', borderRadius: '1.5rem', backdropFilter: 'blur(4px)' }}>
+                <p style={{ color: '#ef4444', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', fontSize: '0.875rem', marginBottom: '0.5rem', textAlign: 'center' }}>Active Scan Range</p>
+                <div style={{ display: 'flex', justifyContent: 'center', gap: '0.25rem' }}>
                   {[...Array(5)].map((_, i) => (
-                    <div key={i} className="w-1.5 h-6 bg-red-600 rounded-full animate-[bounce_1s_infinite]" style={{animationDelay: `${i*0.1}s`}}></div>
+                    <div key={i} style={{ width: '0.375rem', height: '1.5rem', backgroundColor: '#dc2626', borderRadius: '9999px' }}></div>
                   ))}
                 </div>
-                <p className="text-[10px] text-gray-400 mt-3 text-center uppercase tracking-tighter">TARGETING ACTIVE</p>
+                <p style={{ fontSize: '0.6rem', color: '#9ca3af', marginTop: '0.75rem', textAlign: 'center', textTransform: 'uppercase', letterSpacing: '-0.025em' }}>TARGETING ACTIVE</p>
             </div>
         )}
       </div>

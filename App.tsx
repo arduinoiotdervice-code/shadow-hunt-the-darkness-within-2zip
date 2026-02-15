@@ -65,27 +65,24 @@ const App: React.FC = () => {
 
   if (!isJoined) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-[#050505] p-6">
-        <div className="w-full max-w-md space-y-8 text-center">
-          <h1 className="text-6xl font-orbitron font-bold text-red-600 drop-shadow-[0_0_15px_rgba(220,38,38,0.5)]">
-            SHADOW HUNT
-          </h1>
-          <p className="text-gray-400 font-medium tracking-widest uppercase text-xs">Multiplayer Horror Simulation</p>
+      <div className="landing-container">
+        <div style={{ textAlign: 'center', width: '100%', maxWidth: '28rem' }}>
+          <h1 className="landing-title">SHADOW HUNT</h1>
+          <p className="landing-subtitle">Multiplayer Horror Simulation</p>
           
-          <div className="bg-[#111] p-8 rounded-3xl border border-gray-800 shadow-2xl space-y-6 relative overflow-hidden">
-             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-red-600 to-transparent"></div>
+          <div className="landing-card">
             <input
               type="text"
               placeholder="ENTER SURVIVOR NAME"
               value={playerName}
               onChange={(e) => setPlayerName(e.target.value)}
               maxLength={15}
-              className="w-full bg-[#0a0a0a] text-white border-2 border-gray-800 p-4 rounded-2xl focus:outline-none focus:border-red-600 transition-all font-bold font-orbitron text-center"
+              className="input-field"
             />
             <button
               onClick={() => handleJoin(playerName)}
               disabled={!playerName.trim()}
-              className="w-full bg-red-600 hover:bg-red-700 disabled:bg-gray-800 text-white font-black py-5 rounded-2xl transition-all shadow-lg active:scale-95 uppercase tracking-[0.2em] font-orbitron"
+              className="btn-primary"
             >
               INITIALIZE JOIN
             </button>
@@ -96,7 +93,7 @@ const App: React.FC = () => {
   }
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-black text-white">
+    <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden', backgroundColor: 'black', color: 'white' }}>
       <Game socket={socket!} gameState={gameState} />
       
       {gameState.phase === 'lobby' && (
@@ -104,22 +101,22 @@ const App: React.FC = () => {
       )}
 
       {gameState.phase === 'result' && (
-        <div className="absolute inset-0 z-[6000] flex items-center justify-center bg-black/95 animate-in fade-in duration-1000">
-          <div className="text-center space-y-8">
-            <h2 className={`text-8xl font-orbitron font-black tracking-tighter ${gameState.winner === 'killer' ? 'text-red-600' : 'text-blue-500'}`}>
+        <div className="result-overlay">
+          <div style={{ textAlign: 'center' }}>
+            <h2 className={`wins-title ${gameState.winner === 'killer' ? 'killer-color' : 'hider-color'}`}>
               {(gameState.winner || 'NONE').toUpperCase()} WINS
             </h2>
-            <div className="flex justify-center gap-4">
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginTop: '2rem' }}>
                {gameState.players.slice(0, 4).map(p => (
-                 <div key={p.id} className="bg-[#111] p-6 rounded-3xl border border-gray-800 w-40">
-                   <p className="font-black text-xl mb-1">{p.name}</p>
-                   <p className={`text-[10px] font-bold uppercase tracking-widest ${p.role === 'killer' ? 'text-red-600' : 'text-blue-500'}`}>
+                 <div key={p.id} style={{ backgroundColor: '#111', padding: '1.5rem', borderRadius: '1.5rem', border: '1px solid #1f2937', width: '10rem' }}>
+                   <p style={{ fontWeight: 900, fontSize: '1.25rem', marginBottom: '0.25rem' }}>{p.name}</p>
+                   <p style={{ fontSize: '0.6rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: p.role === 'killer' ? '#dc2626' : '#2563eb' }}>
                     {p.role}
                    </p>
                  </div>
                ))}
             </div>
-            <p className="text-gray-500 font-orbitron font-bold uppercase tracking-widest animate-pulse">Rebooting in 5s...</p>
+            <p style={{ marginTop: '2rem', color: '#6b7280', fontFamily: 'Orbitron', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em' }}>Rebooting in 5s...</p>
           </div>
         </div>
       )}
